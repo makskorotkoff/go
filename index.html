@@ -39,8 +39,19 @@
     : ios ? "youtube://www.youtube.com/watch?v=" + v : web;
   document.getElementById("app").href = app;
   document.getElementById("web").href = web;
-  if (!android && !ios) { location.replace(web); return; }
   var q = new URLSearchParams(location.search);
+  if (q.get("debug") === "1") {  // диагностика: без автопереходов, каждый способ — своей кнопкой
+    q.set("x", "1"); q.delete("debug");
+    var self1 = location.origin + location.pathname + "?" + q.toString();
+    document.querySelector("main").innerHTML =
+      '<p>Страница загрузилась ✅</p><p style="font-size:12px;word-break:break-all">' + ua.replace(/</g, "") + '</p>' +
+      '<a class="btn" href="instagram://extbrowser/?url=' + encodeURIComponent(self1) + '">1. Открыть в Safari (extbrowser)</a><br>' +
+      '<a class="btn" href="youtube://www.youtube.com/watch?v=' + v + '">2. Приложение YouTube (youtube://)</a><br>' +
+      '<a class="btn" href="vnd.youtube://' + v + '">3. Приложение YouTube (vnd.youtube://)</a><br>' +
+      '<a class="web" href="' + web + '">4. Веб-версия</a>';
+    return;
+  }
+  if (!android && !ios) { location.replace(web); return; }
   // iPhone внутри Instagram: сначала просим Instagram открыть эту же страницу во внешнем браузере
   // (недокументированная команда instagram://extbrowser). Метка x=1 — чтобы не зациклиться.
   if (ios && /Instagram/i.test(ua) && q.get("x") !== "1") {
